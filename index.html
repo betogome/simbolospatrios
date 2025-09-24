@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Galería de Símbolos Patrios – Costa Rica</title>
+  <style>
+    :root{
+      --azul:#002B7F;
+      --blanco:#FFFFFF;
+      --rojo:#CE1126;
+      --bg:#f4f6f9;
+      --card:#ffffff;
+      --texto:#1c1c1c;
+      --shadow:0 4px 12px rgba(0,0,0,.1);
+      --radius:12px;
+    }
+    
+    body{
+      margin:0; font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--texto);
+    }
+
+    /* === Encabezado con velo de contraste === */
+    header{
+      position: relative;
+      background: linear-gradient(90deg, var(--azul) 0%, var(--blanco) 50%, var(--rojo) 100%);
+      color: var(--blanco);
+      text-align:center;
+      padding: 1.5rem;
+      overflow:hidden;
+    }
+    header::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: linear-gradient(90deg,
+        rgba(0,0,0,.28) 0%,
+        rgba(0,0,0,.38) 35%,
+        rgba(0,0,0,.45) 50%,
+        rgba(0,0,0,.38) 65%,
+        rgba(0,0,0,.28) 100%);
+      pointer-events:none;
+    }
+    header h1, header p{
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 2px 6px rgba(0,0,0,.35);
+      margin:0;
+    }
+    header h1{ font-size:1.8rem; }
+    header p{ margin-top:0.5rem; font-size:1rem; opacity:.95; }
+
+    /* === Grilla de tarjetas === */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+      gap:1rem;
+      padding:1.5rem;
+    }
+    .card{
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      transition: transform .2s;
+    }
+    .card:hover{ transform: scale(1.03); }
+
+    /* Valor base (se anula abajo) */
+    .card img{ width:100%; height:180px; object-fit:cover; }
+
+    .content{ padding:1rem; text-align:center; }
+    .content h3{ margin:0.5rem 0; color:var(--azul); }
+    .content p{ font-size:0.9rem; color:#333; }
+
+    /* === Ventanas modal === */
+    dialog.lightbox{
+      border:none; border-radius:var(--radius); padding:0; max-width:700px; width:90%;
+    }
+    dialog::backdrop{ background: rgba(0,0,0,.6); }
+    .lb-head{ background:linear-gradient(90deg,var(--azul),var(--rojo)); color:var(--blanco); padding:0.75rem 1rem; display:flex; justify-content:space-between; align-items:center; }
+    .lb-body img{ width:100%; display:block; }
+    .lb-info{ padding:1rem; }
+    .lb-info h4{ margin-top:0; color:var(--azul); }
+    .close-btn{ background:none; border:none; color:var(--blanco); font-size:1.2rem; cursor:pointer; }
+
+    /* === HERO (carrusel): no recortes en estas 4 imágenes === */
+    .hero .slide img.img-bandera,
+    .hero .slide img.img-antorcha,
+    .hero .slide img.img-carreta,
+    .hero .slide img.img-guaria{
+      width:100%;
+      height:320px;
+      object-fit:contain;
+      background:#fff;
+    }
+    @media (max-width: 860px){
+      .hero .slide img.img-bandera,
+      .hero .slide img.img-antorcha,
+      .hero .slide img.img-carreta,
+      .hero .slide img.img-guaria{ height:200px; }
+    }
+
+    /* === AJUSTE GLOBAL PARA TODAS LAS IMÁGENES DE LAS TARJETAS ===
+       (misma altura, centradas, sin recorte) + borde y radio */
+    .card img{
+      height:180px;         /* altura uniforme */
+      object-fit:contain;   /* no recorta */
+      background:#fff;      /* fondo uniforme */
+      display:block;
+      margin:0 auto;
+      padding:10px;         /* respiración visual */
+      border:1px solid #e5e7eb;     /* borde suave */
+      border-radius:10px;           /* esquinas redondeadas */
+    }
+    /* === Footer con la misma estética del header === */
+footer{
+  position: relative;
+  background: linear-gradient(90deg, var(--azul) 0%, var(--blanco) 50%, var(--rojo) 100%);
+  color: var(--blanco);
+  text-align: center;
+  padding: 1rem 1.25rem;
+  margin-top: 24px;
+  overflow: hidden;
+}
+footer::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background: linear-gradient(90deg,
+    rgba(0,0,0,.28) 0%,
+    rgba(0,0,0,.38) 35%,
+    rgba(0,0,0,.45) 50%,
+    rgba(0,0,0,.38) 65%,
+    rgba(0,0,0,.28) 100%);
+  pointer-events:none;
+}
+footer p{
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: .95rem;
+  text-shadow: 0 2px 6px rgba(0,0,0,.35);
+}
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Galería de Símbolos Patrios</h1>
+    <p>Conoce la historia y significado de cada símbolo nacional</p>
+  </header>
+
+  <!-- Carrusel hero con colores patrios -->
+  <section class="hero" aria-label="Carrusel de símbolos">
+    <style>
+      .hero{ position:relative; overflow:hidden; margin:18px; border-radius:14px; box-shadow: var(--shadow); }
+      .slides{ display:flex; transition: transform .6s ease; }
+      .slide{ min-width:100%; display:grid; grid-template-columns: 1.2fr 1fr; background:linear-gradient(90deg, var(--azul) 0%, var(--blanco) 50%, var(--rojo) 100%); }
+      .slide img{ width:100%; height:320px; object-fit:cover; } /* estas 4 se anulan con las clases arriba */
+      .slide .txt{ background: rgba(255,255,255,.9); padding:18px; display:flex; flex-direction:column; justify-content:center; }
+      .slide h2{ margin:.25rem 0; color:var(--azul) }
+      .slide p{ margin:0; color:#222 }
+      .hero .dots{ position:absolute; bottom:10px; left:0; right:0; display:flex; justify-content:center; gap:8px }
+      .hero .dot{ width:10px; height:10px; border-radius:999px; background:rgba(0,0,0,.25); border:2px solid #fff; cursor:pointer }
+      .hero .dot.active{ background:#fff }
+      @media (max-width: 860px){ .slide{ grid-template-columns:1fr } .slide img{ height:200px } }
+    </style>
+    <div class="slides" id="slides">
+      <div class="slide">
+        <img src="imagenes/banderaCR.png" class="img-bandera" alt="Bandera de Costa Rica ondeando">
+        <div class="txt">
+          <h2>Bandera, Escudo e Himno</h2>
+          <p>Emblemas fundacionales (1848–1903). Base del protocolo cívico y la identidad nacional.</p>
+        </div>
+      </div>
+      <div class="slide">
+        <img src="imagenes/antorcha.jpg" class="img-antorcha" alt="Antorcha de la Independencia">
+        <div class="txt">
+          <h2>Antorcha de la Independencia</h2>
+          <p>Declarada símbolo nacional en 2005. Une a Centroamérica cada septiembre.</p>
+        </div>
+      </div>
+      <div class="slide">
+        <img src="imagenes/carreta.jpg" class="img-carreta" alt="Carreta típica costarricense">
+        <div class="txt">
+          <h2>Carreta Típica</h2>
+          <p>Símbolo Nacional del Trabajo (1988) y tradición declarada Patrimonio de la Humanidad.</p>
+        </div>
+      </div>
+      <div class="slide">
+        <img src="imagenes/guaria morada.jpg" class="img-guaria" alt="Guaria Morada, flor nacional">
+        <div class="txt">
+          <h2>Guaria Morada</h2>
+          <p>Flor nacional desde 1939. Ícono natural y cultural que florece entre febrero y marzo.</p>
+        </div>
+      </div>
+    </div>
+    <div class="dots" id="dots" aria-label="Indicadores del carrusel"></div>
+  </section>
+
+  <section class="grid">
+    <!-- 1 Bandera -->
+    <article class="card" data-open="lb-bandera">
+      <img src="imagenes/banderaCR.png" alt="Bandera Nacional">
+      <div class="content">
+        <h3>Bandera Nacional</h3>
+        <p>Tricolor azul, blanco y rojo (1848). Proporciones y tonos regulados.</p>
+        <button data-open="lb-bandera">Ver más</button>
+      </div>
+    </article>
+    <!-- 2 Escudo -->
+    <article class="card" data-open="lb-escudo">
+      <img src="imagenes/escudo.jpg" alt="Escudo Nacional">
+      <div class="content">
+        <h3>Escudo Nacional</h3>
+        <p>Volcanes, dos mares y barcos mercantes; cinta con el nombre del país.</p>
+        <button data-open="lb-escudo">Ver más</button>
+      </div>
+    </article>
+    <!-- 3 Himno -->
+    <article class="card" data-open="lb-himno">
+      <img src="imagenes/himno.jpg" alt="Himno Nacional">
+      <div class="content">
+        <h3>Himno Nacional</h3>
+        <p>Música (1852) y letra oficial (1903). Protocolo de ejecución en actos cívicos.</p>
+        <button data-open="lb-himno">Ver más</button>
+      </div>
+    </article>
+    <!-- 4 Antorcha -->
+    <article class="card" data-open="lb-antorcha">
+      <img src="imagenes/antorcha.jpg" alt="Antorcha de la Independencia">
+      <div class="content">
+        <h3>Antorcha de la Independencia</h3>
+        <p>Declarada símbolo nacional (2005). Recorrido anual centroamericano.</p>
+        <button data-open="lb-antorcha">Ver más</button>
+      </div>
+    </article>
+    <!-- 5 Carreta típica -->
+    <article class="card" data-open="lb-carreta">
+      <img src="imagenes/carreta.jpg" alt="Carreta típica">
+      <div class="content">
+        <h3>Carreta Típica</h3>
+        <p>Símbolo Nacional del Trabajo (1988). Tradición del boyeo y la artesanía.</p>
+        <button data-open="lb-carreta">Ver más</button>
+      </div>
+    </article>
+    <!-- 6 Yigüirro -->
+    <article class="card" data-open="lb-yiguirro">
+      <img src="imagenes/yiguirro.jpg" alt="Yigüirro">
+      <div class="content">
+        <h3>Yigüirro (Ave Nacional)</h3>
+        <p><em>Turdus grayi</em>. Canto asociado al inicio de las lluvias (1977).</p>
+        <button data-open="lb-yiguirro">Ver más</button>
+      </div>
+    </article>
+    <!-- 7 Guaria Morada -->
+    <article class="card" data-open="lb-guaria">
+      <img src="imagenes/guaria morada.jpg" alt="Guaria Morada">
+      <div class="content">
+        <h3>Guaria Morada (Flor Nacional)</h3>
+        <p>Decretada en 1939. Orquídea símbolo de identidad y tradición.</p>
+        <button data-open="lb-guaria">Ver más</button>
+      </div>
+    </article>
+    <!-- 8 Árbol Guanacaste -->
+    <article class="card" data-open="lb-guanacaste">
+      <img src="imagenes/arbol.jpg" alt="Árbol de Guanacaste">
+      <div class="content">
+        <h3>Árbol de Guanacaste</h3>
+        <p><em>Enterolobium cyclocarpum</em>. Declarado en 1959 (Decreto Nº 7).</p>
+        <button data-open="lb-guanacaste">Ver más</button>
+      </div>
+    </article>
+    <!-- 9 Venado Cola Blanca -->
+    <article class="card" data-open="lb-venado">
+      <img src="imagenes/venado.jpg" alt="Venado Cola Blanca">
+      <div class="content">
+        <h3>Venado Cola Blanca</h3>
+        <p>Símbolo de fauna silvestre (Ley 7497, 1995).</p>
+        <button data-open="lb-venado">Ver más</button>
+      </div>
+    </article>
+    <!-- 10 Manatí -->
+    <article class="card" data-open="lb-manati">
+      <img src="imagenes/manati.png" alt="Manatí del Caribe">
+      <div class="content">
+        <h3>Manatí</h3>
+        <p>Símbolo de la fauna marina (2014). Conservación de hábitats costeros.</p>
+        <button data-open="lb-manati">Ver más</button>
+      </div>
+    </article>
+    <!-- 11 Los Crestones -->
+    <article class="card" data-open="lb-crestones">
+      <img src="imagenes/crestones.jpg" alt="Los Crestones, Chirripó">
+      <div class="content">
+        <h3>Los Crestones (Chirripó)</h3>
+        <p>Símbolo patrio desde 2011. Ícono del Parque Nacional Chirripó.</p>
+        <button data-open="lb-crestones">Ver más</button>
+      </div>
+    </article>
+    <!-- 12 Esferas Precolombinas -->
+    <article class="card" data-open="lb-esferas">
+      <img src="imagenes/esferas.jpg" alt="Esferas precolombinas de piedra">
+      <div class="content">
+        <h3>Esferas Indígenas</h3>
+        <p>Símbolo patrio (Ley 9265, 2014) y patrimonio cultural.</p>
+        <button data-open="lb-esferas">Ver más</button>
+      </div>
+    </article>
+    <!-- 13 Café de Costa Rica -->
+    <article class="card" data-open="lb-cafe">
+      <img src="imagenes/cafe.jpg" alt="Café de Costa Rica">
+      <div class="content">
+        <h3>Café de Costa Rica</h3>
+        <p>Símbolo patrio (Ley 9815, 2020). Motor social y económico.</p>
+        <button data-open="lb-cafe">Ver más</button>
+      </div>
+    </article>
+    <!-- 14 Teatro Nacional -->
+    <article class="card" data-open="lb-teatro">
+      <img src="imagenes/teatro.jpg" alt="Teatro Nacional de Costa Rica">
+      <div class="content">
+        <h3>Teatro Nacional</h3>
+        <p>Símbolo nacional (2018). Patrimonio histórico-arquitectónico.</p>
+        <button data-open="lb-teatro">Ver más</button>
+      </div>
+    </article>
+    <!-- 15 Marimba -->
+    <article class="card" data-open="lb-marimba">
+      <img src="imagenes/marimba.jpg" alt="Marimba costarricense">
+      <div class="content">
+        <h3>Marimba</h3>
+        <p>Símbolo nacional de la cultura y el folclore (Ley 9419).</p>
+        <button data-open="lb-marimba">Ver más</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- Dialogs -->
+  <dialog id="lb-escudo" class="lightbox">
+    <div class="lb-head"><h2>Escudo Nacional</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body">
+      <img src="imagenes/escudo.jpg" alt="Escudo Nacional">
+      <div class="lb-info">
+        <h4>Elementos</h4>
+        <p>Representa tres cordilleras y un valle entre dos mares con barcos mercantes; estrellas por provincias y cinta con el nombre del país.</p>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="lb-himno" class="lightbox">
+    <div class="lb-head"><h2>Himno Nacional</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body"><img src="imagenes/himno.jpg" alt="Himno Nacional"><div class="lb-info"><h4>Protocolo</h4><p>Ejecución vocal e instrumental con normas de respeto y etiqueta en actos cívicos.</p></div></div>
+  </dialog>
+  <dialog id="lb-guaria" class="lightbox">
+    <div class="lb-head"><h2>Guaria Morada</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body"><img src="imagenes/guaria morada.jpg" alt="Guaria Morada"><div class="lb-info"><h4>Declaratoria 1939</h4><p>Flor nacional. Orquídea <em>Guarianthe skinneri</em>, símbolo de identidad y tradición.</p></div></div>
+  </dialog>
+  <dialog id="lb-guanacaste" class="lightbox">
+    <div class="lb-head"><h2>Árbol de Guanacaste</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body"><img src="imagenes/arbol.jpg" alt="Árbol de Guanacaste"><div class="lb-info"><h4>Decreto Nº 7 (1959)</h4><p><em>Enterolobium cyclocarpum</em>. Emblema del cuido de los árboles y la naturaleza.</p></div></div>
+  </dialog>
+  <dialog id="lb-venado" class="lightbox">
+    <div class="lb-head"><h2>Venado Cola Blanca</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body"><img src="imagenes/venado.jpg" alt="Venado Cola Blanca"><div class="lb-info"><h4>Ley 7497 (1995)</h4><p>Símbolo de la fauna silvestre nacional; llamado a la conservación.</p></div></div>
+  </dialog>
+  <dialog id="lb-manati" class="lightbox">
+    <div class="lb-head"><h2>Manatí</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body"><img src="imagenes/manati.png" alt="Manatí del Caribe"><div class="lb-info"><h4>Fauna marina</h4><p>Declarado símbolo nacional de la fauna marina en 2014.</p></div></div>
+  </dialog>
+  <dialog id="lb-crestones" class="lightbox">
+    <div class="lb-head"><h2>Los Crestones</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body"><img src="imagenes/crestones.jpg" alt="Los Crestones"><div class="lb-info"><h4>Ley 8943 (2011)</h4><p>Formaciones rocosas icónicas del Parque Nacional Chirripó.</p></div></div>
+  </dialog>
+  <dialog id="lb-esferas" class="lightbox">
+    <div class="lb-head"><h2>Esferas Indígenas</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body"><img src="imagenes/esferas.jpg" alt="Esferas precolombinas"><div class="lb-info"><h4>Ley 9265 (2014)</h4><p>Patrimonio arqueológico único; símbolo patrio y de identidad.</p></div></div>
+  </dialog>
+  <dialog id="lb-cafe" class="lightbox">
+    <div class="lb-head"><h2>Café de Costa Rica</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body"><img src="imagenes/cafe.jpg" alt="Café de Costa Rica"><div class="lb-info"><h4>Ley 9815 (2020)</h4><p>El "grano de oro" como motor histórico del desarrollo del país.</p></div></div>
+  </dialog>
+  <dialog id="lb-teatro" class="lightbox">
+    <div class="lb-head"><h2>Teatro Nacional</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body"><img src="imagenes/teatro.jpg" alt="Teatro Nacional"><div class="lb-info"><h4>Ley 9521 (2018)</h4><p>Símbolo nacional del patrimonio histórico–arquitectónico y libertad cultural.</p></div></div>
+  </dialog>
+  <dialog id="lb-marimba" class="lightbox">
+    <div class="lb-head"><h2>Marimba</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body"><img src="imagenes/marimba.jpg" alt="Marimba"><div class="lb-info"><h4>Ley 9419</h4><p>Declarada símbolo nacional de la cultura y el folclore costarricense.</p></div></div>
+  </dialog>
+
+  <!-- ya existente -->
+  <dialog id="lb-bandera" class="lightbox">
+    <div class="lb-head"><h2>Bandera Nacional</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body">
+      <img src="imagenes/banderaCR.png" alt="Bandera Nacional">
+      <div class="lb-info">
+        <h4>Historia</h4>
+        <p>Tricolor inspirada en la francesa. Azul: cielo/ideales; blanco: paz; rojo: valor y trabajo.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog para la tarjeta de Antorcha -->
+  <dialog id="lb-antorcha" class="lightbox">
+    <div class="lb-head"><h2>Antorcha de la Independencia</h2><button class="close-btn" data-close>✕</button></div>
+    <div class="lb-body">
+      <img src="imagenes/antorcha.jpg" alt="Antorcha de la Independencia">
+      <div class="lb-info">
+        <h4>Declarada símbolo nacional (2005)</h4>
+        <p>En septiembre, la Ruta de la Antorcha recorre Centroamérica como acto conmemorativo y educativo de la Independencia.</p>
+      </div>
+    </div>
+  </dialog>
+  <!-- Dialog: Carreta Típica -->
+  <dialog id="lb-carreta" class="lightbox">
+    <div class="lb-head">
+      <h2>Carreta Típica</h2>
+      <button class="close-btn" data-close>✕</button>
+    </div>
+    <div class="lb-body">
+      <img src="imagenes/carreta.jpg" alt="Carreta típica costarricense">
+      <div class="lb-info">
+        <h4>Símbolo Nacional del Trabajo (1988)</h4>
+        <p>Emblema del esfuerzo campesino y la artesanía. La tradición del boyeo y la pintura de carretas se conserva como parte esencial del patrimonio cultural.</p>
+      </div>
+    </div>
+  </dialog>
+
+<!-- Dialog: Yigüirro (Ave Nacional) -->
+  <dialog id="lb-yiguirro" class="lightbox">
+    <div class="lb-head">
+      <h2>Yigüirro (Ave Nacional)</h2>
+      <button class="close-btn" data-close>✕</button>
+    </div>
+    <div class="lb-body">
+      <img src="imagenes/yiguirro.jpg" alt="Yigüirro, ave nacional de Costa Rica">
+      <div class="lb-info">
+        <h4>Declarado Ave Nacional en 1977</h4>
+        <p><em>Turdus grayi</em>. Su canto melodioso anuncia el inicio de la estación lluviosa y está profundamente ligado a la vida rural y las tradiciones del país.</p>
+      </div>
+    </div>
+  </dialog>
+    <footer>
+      <p><span>©</span> Derechos Reservados — Especialidad de Desarrollo Web 10-1</p>
+    </footer>
+
+  <script>
+    // abrir/cerrar diálogos
+    document.querySelectorAll('[data-open]').forEach(btn=>btn.addEventListener('click',()=>{
+      const id=btn.getAttribute('data-open'); document.getElementById(id)?.showModal();
+    }));
+    document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('dialog')?.close()));
+
+    // Carrusel automático
+    const slides = document.getElementById('slides');
+    const dotsWrap = document.getElementById('dots');
+    let idx=0; const total = slides.children.length;
+    function renderDots(){
+      for(let i=0;i<total;i++){
+        const d=document.createElement('button');
+        d.className='dot'+(i===idx?' active':'');
+        d.setAttribute('aria-label','Ir a la diapositiva '+(i+1));
+        d.addEventListener('click',()=>{ idx=i; update(); resetTimer();});
+        dotsWrap.appendChild(d);
+      }
+    }
+    function update(){
+      slides.style.transform = `translateX(${-idx*100}%)`;
+      Array.from(dotsWrap.children).forEach((d,i)=>d.classList.toggle('active', i===idx));
+    }
+    let timer;
+    function resetTimer(){
+      clearInterval(timer);
+      timer=setInterval(()=>{ idx=(idx+1)%total; update(); }, 4500);
+    }
+    renderDots(); update(); resetTimer();
+  </script>
+</body>
+</html>
